@@ -9,7 +9,7 @@ Changes here do not reach those copies until you build and install again.
 
 ## Rules
 
-- Work on the `chore/upgrade-vulnerable-deps` branch. `main` is still Google's version, with telemetry.
+- Work on `main`. It is this fork's version; `origin/main` is still Google's, with telemetry.
 - Do not install with `npx modern-web-guidance@latest`, `npx skills add GoogleChrome/modern-web-guidance` or the `googlechrome` plugin marketplace. Those install Google's version.
 - Do not edit the installed copies. Change the source here, then reinstall.
 - Remotes: `fork` (`shaneturner/modern-web-guidance-src`, public) is ours: pull from it and push to it. `origin` is Google's: never push to it.
@@ -20,8 +20,8 @@ Stop if `git status` shows changes you did not make, or if any step fails.
 
 ```sh
 cd ~/Code/personal/modern-web-guidance-src
-git status --short --branch   # expect chore/upgrade-vulnerable-deps
-git pull --ff-only fork chore/upgrade-vulnerable-deps
+git status --short --branch   # expect main...fork/main
+git pull --ff-only fork main
 pnpm install --frozen-lockfile && pnpm run build &&
 node --test src/build/dist.test.ts &&   # fails if telemetry or @latest is back in the build
 for p in personal work; do
