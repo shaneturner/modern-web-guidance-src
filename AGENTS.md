@@ -2,6 +2,8 @@
 
 This repository authors **Modern Web Guidance** for web platform features (`guides/`), standalone skills (`skills-src/`), and the evaluation harness (`src/`). Because `guide.md` is the **only** file retrieved by external coding agents at runtime (`demo.html`, `expectations.md`, and `targets/` are used within this repo for validation and evaluation), all guidance must be self-contained, deterministic, and command-oriented.
 
+**Updating the `modern-web-guidance` skill installed on this machine?** Follow [`docs/LOCAL-INSTALL.md`](./docs/LOCAL-INSTALL.md); you can skip the rest of this file.
+
 ## Required Project Skills (Single Source of Truth)
 
 Always read and follow `.agents/skills/<skill>/SKILL.md` before starting a task:
