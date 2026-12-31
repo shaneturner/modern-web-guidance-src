@@ -68,25 +68,18 @@ function readDotenv(options: EmbedChunksOptions): Record<string, string | undefi
 }
 
 function createDefaultVertexAuthProvider(options: EmbedChunksOptions): () => Promise<VertexEmbedAuth | null> {
-  let storagePromise: Promise<import("@google-cloud/storage").Storage> | null = null;
+  let authPromise: Promise<import("google-auth-library").GoogleAuth> | null = null;
   return async () => {
     try {
-      if (!storagePromise) {
-        storagePromise = import("@google-cloud/storage").then(({ Storage }) => new Storage());
+      if (!authPromise) {
+        authPromise = import("google-auth-library").then(
+          ({ GoogleAuth }) => new GoogleAuth({ scopes: "https://www.googleapis.com/auth/cloud-platform" }),
+        );
       }
-      const storage = await storagePromise;
-      const rawHeaders = await storage.authClient.getRequestHeaders();
-      const headers: Record<string, string> = {};
-      if (rawHeaders instanceof Headers) {
-        rawHeaders.forEach((v, k) => {
-          headers[k] = v;
-        });
-      } else if (rawHeaders && typeof rawHeaders === "object") {
-        for (const [k, v] of Object.entries(rawHeaders as Record<string, unknown>)) {
-          if (typeof v === "string") headers[k] = v;
-        }
-      }
-      if (!headers.Authorization && !headers.authorization) {
+      const auth = await authPromise;
+      // Header names are lowercased by the `Headers` object.
+      const headers: Record<string, string> = Object.fromEntries(await auth.getRequestHeaders());
+      if (!headers.authorization) {
         return null;
       }
       const dotenv = readDotenv(options);
@@ -100,7 +93,7 @@ function createDefaultVertexAuthProvider(options: EmbedChunksOptions): () => Pro
         dotenv?.ANTIGRAVITY_GCP_PROJECT?.trim() ||
         dotenv?.ANTHROPIC_VERTEX_PROJECT_ID?.trim();
       const projectId =
-        envProject || (await storage.authClient.getProjectId().catch(() => ""))?.trim();
+        envProject || (await auth.getProjectId().catch(() => ""))?.trim();
       if (!projectId) {
         return null;
       }
@@ -108,9 +101,8 @@ function createDefaultVertexAuthProvider(options: EmbedChunksOptions): () => Pro
         process.env.VERTEX_EMBED_LOCATION?.trim() ||
         dotenv?.VERTEX_EMBED_LOCATION?.trim() ||
         "us-central1";
-      if (envProject) {
-        if ("x-goog-user-project" in headers) headers["x-goog-user-project"] = projectId;
-        if ("X-Goog-User-Project" in headers) headers["X-Goog-User-Project"] = projectId;
+      if (envProject && "x-goog-user-project" in headers) {
+        headers["x-goog-user-project"] = projectId;
       }
       return { projectId, location, headers };
     } catch {
