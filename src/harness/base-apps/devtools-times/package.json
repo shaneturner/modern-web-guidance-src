@@ -10,13 +10,13 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.15",
-    "@astrojs/react": "^5.0.7",
+    "@astrojs/node": "^11.2.2",
+    "@astrojs/react": "^7.1.11",
     "@heroicons/react": "^2.2.0",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "astro": "^7.4.14",
+    "astro": "^7.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
@@ -29,6 +29,11 @@
     "onlyBuiltDependencies": [
       "esbuild",
       "sharp"
-    ]
+    ],
+    "overrides": {
+      "svgo>css-select": "^7.0.0",
+      "svgo>css-what": "^8.1.0",
+      "@tailwindcss/typography>postcss-selector-parser": "^6.1.6"
+    }
   }
 }
