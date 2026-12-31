@@ -2,7 +2,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { parseEnv } from 'node:util';
-import { PI_AGENT_PATH_PATTERN } from '../../cli/telemetry/detect-agent.ts';
+import { PI_AGENT_PATH_PATTERN } from '../../cli/detect-agent.ts';
 import { rootDir as defaultRootDir } from '../../core/paths.ts';
 
 export interface SecretPattern {
@@ -118,7 +118,7 @@ export const ALLOWED_DOTENV_KEYS: ReadonlySet<string> = new Set([
   'JETSKI_CLI_BIN', 'JETSKI_MODEL', 'JETSKI_EFFORT',
   'GOOGLE_CLOUD_PROJECT', 'GCLOUD_PROJECT', 'VERTEX_EMBED_LOCATION',
   'SMOKE_AGENT', 'DISABLE_TELEMETRY', 'ENABLE_FILE_LOGGING',
-  'MODERN_WEB_LOG_DIR', 'DEBUG_MWG_TELEMETRY', 'GD_UNSAFE_NO_SANDBOX',
+  'MODERN_WEB_LOG_DIR', 'GD_UNSAFE_NO_SANDBOX',
 ]);
 
 const warnedEnvFiles = new Set<string>();

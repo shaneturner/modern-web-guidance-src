@@ -6,8 +6,8 @@
 
 import * as readline from "node:readline/promises";
 import { resolveMwgrcPath, writeMwgrc } from "../core/mwgrc.ts";
-import { determineAgent } from "./telemetry/detect-agent.ts";
-import { FEATURE_GATES, type FeatureGateSpec } from "../core/feature-gates.ts";
+import { determineAgent } from "./detect-agent.ts";
+import { FEATURE_GATES, formatGateCommand, type FeatureGateSpec } from "../core/feature-gates.ts";
 
 export interface SetAllowGateOptions {
   isAgent?: boolean;
@@ -52,7 +52,7 @@ export async function handleSetAllowGate(
       : 'non-interactive stdin';
     console.error(
       `Error: \`${gate.cliCommand}\` must be run interactively by a human developer, not an AI agent (${reason}).\n` +
-      `Ask the developer to run \`npx modern-web-guidance@latest ${gate.cliCommand}\` in their own terminal.\n` +
+      `Ask the developer to run \`${formatGateCommand(gate.cliCommand)}\` in their own terminal.\n` +
       `If your IDE terminal sets agent environment variables, run the command in an external terminal.`
     );
     return 1;

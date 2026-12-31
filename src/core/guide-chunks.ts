@@ -9,7 +9,7 @@ import {
   isDraftStub,
   isBundledGuide,
 } from "./guide-validation.ts";
-import { replaceMacros, type BuildTarget } from "./macros.ts";
+import { replaceMacros, restoreEmbeddedGuideRefs, type BuildTarget } from "./macros.ts";
 import { getFeatureName } from "./baseline.ts";
 import { computeChunkHash } from "../rag/guide-chunk-cache.ts";
 
@@ -192,9 +192,11 @@ export function extractGuideChunks(
   const header = formatChunkHeader(title, id, category, featureIds);
   const summaryChunk = `# ${title}\n\n${description}`;
 
+  const embeddingMarkdown = restoreEmbeddedGuideRefs(processedMarkdown);
+
   const chunks = noChunking
-    ? [`${summaryChunk}\n\n${processedMarkdown.trim().replace(/^#\s+[^\n]*\n?/, "")}`]
-    : [...chunkMarkdown(processedMarkdown), summaryChunk];
+    ? [`${summaryChunk}\n\n${embeddingMarkdown.trim().replace(/^#\s+[^\n]*\n?/, "")}`]
+    : [...chunkMarkdown(embeddingMarkdown), summaryChunk];
 
   const embeddedChunks = chunks.map((chunk) => {
     const embeddedText = `${header}\n\n${chunk}`;

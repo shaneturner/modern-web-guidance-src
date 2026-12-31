@@ -261,7 +261,7 @@ export function extractRetrievedGuidesFromCommand(command: string): string[] {
     .replace(/\\+u0026/gi, '&');
   const guides: string[] = [];
   const invocationRegex =
-    /(?:\b(?:npx|pnpx|pnpm|node)(?:\.cmd)?\s+(?:-[a-z]+\s+)*)?[^\s"';|&><)`\\]*modern-web-guidance(?:@[^\s"';|&><)`\\]+|\/[^\s"';|&><)`\\]*modern-web\.[cm]?[jt]s)?(?:\s+(?:--skill-version(?:=\S+|\s+\S+)|--[a-z-]+(?:=\S+)?))*\s+(?:--)?retrieve\s+([^;|&><`\n\r)]+)/gi;
+    /(?:\b(?:npx|pnpx|pnpm|node)(?:\.cmd)?\s+(?:-[a-z]+\s+)*)?[^\s"';|&><)`\\]*modern-web-guidance(?:@[^\s"';|&><)`\\]+|\/[^\s"';|&><)`\\]*modern-web\.[cm]?[jt]s\\?["']?)?(?:\s+(?:--skill-version(?:=\S+|\s+\S+)|--[a-z-]+(?:=\S+)?))*\s+(?:--)?retrieve\s+([^;|&><`\n\r)]+)/gi;
   let match: RegExpExecArray | null;
   while ((match = invocationRegex.exec(normalized)) !== null) {
     // Ignore inline markdown code references inside guide text, e.g. `(via \`npx -y modern-web-guidance@latest retrieve "css"\`)`

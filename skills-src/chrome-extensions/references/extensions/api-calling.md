@@ -4,11 +4,13 @@
 
 Ordinarily, fetch requests made by extensions follow normal CORS rules.
 
-To determine if this is sufficient, use `curl` to call the API with a test origin. For example:
+To determine if this is sufficient, check the API's documentation for CORS support, or request a public endpoint with a test origin:
 
+```sh
+curl -I -H "Origin: https://example.com" "https://api.example.com/status"
 ```
-curl -H "Origin: https://example.com" -I https://api.openweathermap.org/data/2.5/weather?q=London&appid=KEY`
-```
+
+This check needs no credentials.
 
 If the response includes either `*` or `https://example.com` as the value for the `Access-Control-Allow-Origin` header, the API supports CORS.
 
@@ -30,7 +32,7 @@ API calls work from any extension context (service worker, popup, side panel, co
 
 ```js
 // From popup or service worker
-const response = await fetch('https://api.openweathermap.org/data/2.5/weather?q=London&appid=KEY');
+const response = await fetch('https://api.example.com/weather?q=London');
 const data = await response.json();
 ```
 
@@ -63,7 +65,6 @@ async function callAPI(url) {
 - Never hardcode API keys in published extensions
 - Use `chrome.storage.local` for user-provided keys
 - For your own backend, use `chrome.identity` to authenticate instead of embedding keys
-- Mark placeholder keys clearly: `const API_KEY = 'YOUR_API_KEY_HERE';`
 
 ## Service Worker Considerations
 

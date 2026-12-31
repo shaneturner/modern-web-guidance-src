@@ -30,6 +30,11 @@ export interface FeatureGateSpec<T extends { id: string } = { id: string }> {
   formatSummary: (features: T[]) => string;
 }
 
+/** The command a person runs to opt in, using this same CLI file so nothing is downloaded. */
+export function formatGateCommand(cliCommand: FeatureGateSpec['cliCommand']): string {
+  return `node "${process.argv[1]}" ${cliCommand}`;
+}
+
 export const FEATURE_GATES = {
   'origin-trials': {
     id: 'origin-trials',

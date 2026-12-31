@@ -745,7 +745,7 @@ test('agent trajectory parsers strictly enforce modern-web-guidance retrieve fil
   const validCmd = 'npx -y modern-web-guidance@latest retrieve "dialog-closedby,light-dismiss"';
   const chainedCmd = 'npx -y modern-web-guidance@latest retrieve cpp-on-the-web; head -n 40 index.html && npx -y modern-web-guidance@latest retrieve "identify-inp-causes, support-global-calendar-systems"';
   const spaceCmd = 'npx -y modern-web-guidance@latest retrieve accessible-generated-content 2d-panning > /tmp/mwg-guide.md 2>&1';
-  const directNodeMjsCmd = 'node /tmp/env/.agents/skills/modern-web-guidance/modern-web.mjs retrieve color';
+  const directNodeMjsCmd = 'node "/tmp/env/.agents/skills/modern-web-guidance/modern-web.mjs" retrieve "color"';
   const goJsonEscapedCmd = '{"CommandLine":"npx -y modern-web-guidance@latest retrieve \\"shadow-dom\\" \\u003e /tmp/mwg-guides.md \\u0026\\u0026 head -n 400 /tmp/mwg-guides.md","WaitMsBeforeAsync":5000,"toolSummary":"Retrieve web component guides"}';
   const legacyCmd = 'npx modern-web retrieve dialog-closedby';
   const searchCmd = 'npx modern-web-guidance search "retrieve password passkey"';

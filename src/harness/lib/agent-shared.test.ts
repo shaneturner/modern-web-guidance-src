@@ -13,7 +13,7 @@ import {
   sanitizeAgentChildEnv,
 } from './agent-shared.ts';
 import { AGENT_TIMEOUT_MINUTES, Agents } from '../config.ts';
-import { DETECTED_AGENT_ENV_VARS, determineAgent } from '../../cli/telemetry/detect-agent.ts';
+import { DETECTED_AGENT_ENV_VARS, determineAgent } from '../../cli/detect-agent.ts';
 import { initGitRepo } from '../../core/patch-utils.ts';
 import { DEFAULT_GUIDED_MWGRC } from '../../core/feature-gates.ts';
 import { UNSAFE_NO_SANDBOX_ENV } from './sandbox.ts';

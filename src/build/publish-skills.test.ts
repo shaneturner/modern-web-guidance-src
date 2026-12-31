@@ -43,7 +43,7 @@ test('parsePublishOptions handles flags, env vars, and validation', () => {
   assert.throws(() => parsePublishOptions(['--version', '1.0'], {}), /Invalid explicit version/);
 });
 
-test('processSkills copies standalone skills and preserves modern-web-guidance@latest', async () => {
+test('processSkills copies standalone skills and runs only the bundled CLI', async () => {
   const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'mwg-process-skills-'));
   try {
     processSkills(tmpRoot);
@@ -51,7 +51,8 @@ test('processSkills copies standalone skills and preserves modern-web-guidance@l
       path.join(tmpRoot, 'skills/modern-web-guidance/SKILL.md'),
       'utf8',
     );
-    assert.ok(skillMd.includes('modern-web-guidance@latest search'), 'Should keep @latest in build');
+    assert.ok(skillMd.includes('/modern-web.mjs" search'), 'Should run the bundled CLI');
+    assert.doesNotMatch(skillMd, /npx|@latest/, 'Should not download code at run time');
   } finally {
     await fs.rm(tmpRoot, { recursive: true, force: true });
   }

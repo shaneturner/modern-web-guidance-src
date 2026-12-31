@@ -25,6 +25,22 @@ const ROOT_DIR = rootDir; // modern-web-guidance-src/
 const STAGING_DIR = path.join(ROOT_DIR, "dist/skills-cli");
 
 
+test('Dist has no telemetry and never tells agents to download the CLI', async () => {
+  const entries = await fs.readdir(STAGING_DIR, { recursive: true, withFileTypes: true });
+  const files = entries
+    .filter((e) => e.isFile() && /\.(md|mjs|js|json|toml)$/.test(e.name))
+    .map((e) => path.join(e.parentPath, e.name));
+  assert.ok(files.length > 100, 'Should scan the shipped files');
+  for (const file of files) {
+    const content = await fs.readFile(file, 'utf8');
+    assert.doesNotMatch(
+      content,
+      /clearcut|play\.googleapis\.com\/log|modern-web-guidance@latest/i,
+      path.relative(STAGING_DIR, file),
+    );
+  }
+});
+
 test('Claude Plugin Config in Dist', async () => {
   const marketplaceJsonRaw = await fs.readFile(path.join(STAGING_DIR, '.claude-plugin/marketplace.json'), 'utf8');
   const marketplaceJson = JSON.parse(marketplaceJsonRaw);
@@ -210,10 +226,6 @@ test('Manifest source paths resolve relative to dist directory', async () => {
 test('README template and dynamic Skill Coverage content', async () => {
   const readmeRaw = await fs.readFile(path.join(STAGING_DIR, 'README.md'), 'utf8');
   assert.ok(readmeRaw.includes('Modern Web Guidance'), 'README should contain title');
-  assert.ok(
-    readmeRaw.includes('/plugin uninstall modern-web-guidance@claude-plugins-official'),
-    'README Updating section should include Claude Code official-marketplace migration snippet',
-  );
   
   // When dynamic coverage is injected (e.g. during publish-skills validation), verify its format
   if (readmeRaw.includes('#### The full list')) {

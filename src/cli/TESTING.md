@@ -44,7 +44,7 @@ claude plugin install modern-web-guidance@googlechrome
 gemini extensions install https://github.com/GoogleChrome/modern-web-guidance --auto-update
 
 # Universal Skills CLI
-DISABLE_TELEMETRY=1 npx skills add GoogleChrome/modern-web-guidance
+DISABLE_TELEMETRY=1 npx skills add ./dist/skills-cli
 ```
 
 Example one-liners to test integration:

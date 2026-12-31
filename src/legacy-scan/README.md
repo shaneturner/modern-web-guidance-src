@@ -12,14 +12,14 @@ See [format-support.md](./format-support.md) for which file formats and embedded
 
 ### Command-Line Interface
 
-`legacy-scan` can be run locally via the repository runner `gd` or in downstream projects via `npx`:
+`legacy-scan` can be run locally via the repository runner `gd` or in other projects with the built CLI:
 
 ```bash
 # In the modern-web-guidance repository:
 node bin/gd.ts legacy-scan [paths...] [options]
 
-# In any brownfield project via npx:
-npx -y modern-web-guidance@latest legacy-scan [paths...] [options]
+# In any brownfield project, with the built CLI:
+node <repo>/dist/skills-cli/skills/modern-web-guidance/modern-web.mjs legacy-scan [paths...] [options]
 ```
 
 ### CLI Options
@@ -31,7 +31,7 @@ npx -y modern-web-guidance@latest legacy-scan [paths...] [options]
 | `--guide <guideId>` | String | Restrict analysis to a single guide ID (e.g. `--guide autofill-sign-in-form`). |
 | `--include-docs-and-tests` | Flag | Include documentation, example, demo, and test files (skipped by default). |
 | `--max-files <count>` | String | Maximum eligible files to scan (default: `5000`; `0` for unlimited). One budget shared by every directory path. Files passed explicitly are always scanned, even when the budget is used up. |
-| `--skill-version <version>` | String | Passed by the bundled agent skill to report its version for update checks. Not meant for manual use. |
+| `--skill-version <version>` | String | Accepted for compatibility with older skill versions, and ignored. |
 | `-h, --help` | Flag | Display CLI usage information and exit. |
 
 ### Human-Readable Output Example

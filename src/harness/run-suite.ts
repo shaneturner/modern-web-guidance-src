@@ -18,7 +18,7 @@ import {
 } from './lib/secret-guard.ts';
 import { ensureFreshHostCodexAuth } from './agents/codex-cli-agent.ts';
 import { copyBaseAppToWorkspace } from './lib/utils.ts';
-import { determineAgent } from '../cli/telemetry/detect-agent.ts';
+import { determineAgent } from '../cli/detect-agent.ts';
 
 const RUN_TYPES = ['guided', 'unguided'];
 

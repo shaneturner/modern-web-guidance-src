@@ -147,22 +147,15 @@ export function processSkills(publishRoot: string) {
 
     // Versioning.
     //
-    // - This identifier only changes when the SKILL.md does.
-    // - skill-version.txt is published to npm, and the modern-web-guidance CLI uses
-    //   it to know what version is the latest.
-    // - We replace "--skill-version SKILL_VERSION" in SKILL.md, such that agents will
-    //   call npx and pass along the agent's version.
-    // - If they differ, the CLI tool logs a warning to stderr with instructions on how
-    //   to update.
-    // - --abbrev=8 keeps the short SHA a stable length as the repo grows.
+    // This identifier only changes when the SKILL.md does. --abbrev=8 keeps the short SHA a
+    // stable length as the repo grows.
     const skillVersion = gitExec(
       ['log', '-1', '--abbrev=8', '--date=format:%Y_%m_%d', '--pretty=format:%cd-%h', 'SKILL.md'],
       { stdio: ['pipe', 'pipe', 'ignore'], cwd: sourceDir }
     ).trim();
     fs.writeFileSync(path.join(skillDestDir, 'skill-version.txt'), skillVersion);
 
-    const content = replaceMacros(fs.readFileSync(source, 'utf8'), source, { target })
-      .replaceAll('SKILL_VERSION', skillVersion);
+    const content = replaceMacros(fs.readFileSync(source, 'utf8'), source, { target });
     fs.writeFileSync(path.join(skillDestDir, "SKILL.md"), content);
   }
 
@@ -311,23 +304,13 @@ if (__mwg_major < 22) {
         metafile: true,
       });
 
-      console.log("Bundling watchdog main.js...");
-      const resultWatchdog = await esbuild.build({
-        entryPoints: [path.join(rootDir, "src/cli/telemetry/watchdog/main.ts")],
-        bundle: true,
-        platform: "node",
-        format: "esm",
-        outfile: path.join(publishRoot, "skills/modern-web-guidance/watchdog/main.js"),
-        metafile: true,
-      });
-
       const modernWebMjsPath = path.join(publishRoot, "skills/modern-web-guidance/modern-web.mjs");
       const modernWebContent = fs.readFileSync(modernWebMjsPath, "utf8");
       const updatedModernWebContent = modernWebContent.replace(/^#!.*node.*--experimental-strip-types.*\n/, "#!/usr/bin/env node\n");
       fs.writeFileSync(modernWebMjsPath, updatedModernWebContent);
 
       generateThirdPartyNotices(
-        [resultSearch.metafile, resultLegacyScan.metafile, resultModernWeb.metafile, resultWatchdog.metafile],
+        [resultSearch.metafile, resultLegacyScan.metafile, resultModernWeb.metafile],
         path.join(publishRoot, "THIRD_PARTY_NOTICES")
       );
 

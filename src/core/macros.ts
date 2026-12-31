@@ -16,6 +16,18 @@ export interface MacroOptions {
   webFeatureIds?: readonly string[];
 }
 
+/**
+ * The cached teacher vectors in `src/rag/gen` are keyed by a hash of chunk text that contains the
+ * original `npx` cross-references. Restores that wording for embedding only, so changing what
+ * GUIDE_REF ships does not orphan the vectors.
+ */
+export function restoreEmbeddedGuideRefs(markdown: string): string {
+  return markdown.replace(
+    /\(via `modern-web\.mjs retrieve "([^"]+)"`\)/g,
+    '(via `npx -y modern-web-guidance@latest retrieve "$1"`)',
+  );
+}
+
 type MacroHandler = (args: string[], filePath: string, options?: MacroOptions) => string;
 
 export class MacroError extends Error {
@@ -69,7 +81,7 @@ const MACRO_HANDLERS: Record<string, MacroHandler> = {
       return `[${guideInfo.title}](/docs/modern-web-guidance/guides/${guideInfo.category}/${guideInfo.name})`;
     }
 
-    return `\`${guideId}\` (via \`npx -y modern-web-guidance@latest retrieve "${guideId}"\`)`;
+    return `\`${guideId}\` (via \`modern-web.mjs retrieve "${guideId}"\`)`;
   }
 };
 

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { USE_CASES } from '../rag/guides.ts';
-import { DETECTED_AGENT_ENV_VARS } from './telemetry/detect-agent.ts';
+import { rootDir } from '../core/paths.ts';
 
 const scriptPath = path.resolve(import.meta.dirname, './modern-web.ts');
 const smallUngated = USE_CASES.find(
@@ -324,39 +324,6 @@ describe('modern-web CLI', () => {
     assert.ok(res2.stdout.includes('Usage: modern-web-guidance legacy-scan'));
   });
 
-  it('emits skill update warning when running legacy-scan with outdated --skill-version', () => {
-    const versionPath = path.resolve(import.meta.dirname, 'skill-version.txt');
-    const clearedAgentEnv = Object.fromEntries([...DETECTED_AGENT_ENV_VARS].map((k) => [k, undefined]));
-    fs.writeFileSync(versionPath, '2026_11_12-latest12\n');
-    try {
-      const nonClaudeRes = runCLI(['--skill-version', '2025_01_01-oldsha', 'legacy-scan', '--help'], clearedAgentEnv);
-      assert.strictEqual(nonClaudeRes.status, 0);
-      assert.ok(nonClaudeRes.stdout.includes('Usage: modern-web-guidance legacy-scan'));
-      assert.ok(nonClaudeRes.stderr.includes('Warning: a new SKILL.md is available'));
-      assert.ok(nonClaudeRes.stderr.includes('PROBLEM DETECTED: The modern-web-guidance skill is very out-of-date'));
-      assert.strictEqual(nonClaudeRes.stderr.includes('/plugin uninstall modern-web-guidance@claude-plugins-official'), false);
-
-      const frozenClaudeRes = runCLI(
-        ['--skill-version', '2026_10_12-dacb5911', 'legacy-scan', '--help'],
-        { ...clearedAgentEnv, CLAUDECODE: '1' },
-      );
-      assert.strictEqual(frozenClaudeRes.status, 0);
-      assert.ok(frozenClaudeRes.stderr.includes('PROBLEM DETECTED: The modern-web-guidance skill is very out-of-date'));
-      assert.ok(frozenClaudeRes.stderr.includes('/plugin uninstall modern-web-guidance@claude-plugins-official'));
-      assert.ok(frozenClaudeRes.stderr.includes('/plugin install modern-web-guidance@googlechrome'));
-
-      const recentClaudeRes = runCLI(
-        ['--skill-version', '2026_11_01-newsha', 'legacy-scan', '--help'],
-        { ...clearedAgentEnv, CLAUDECODE: '1' },
-      );
-      assert.strictEqual(recentClaudeRes.status, 0);
-      assert.ok(recentClaudeRes.stderr.includes('Warning: a new SKILL.md is available'));
-      assert.strictEqual(recentClaudeRes.stderr.includes('/plugin uninstall modern-web-guidance@claude-plugins-official'), false);
-    } finally {
-      fs.rmSync(versionPath, { force: true });
-    }
-  });
-
   it('exits with code 1 when legacy-scan is called with unknown --guide ID', () => {
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mwg-analyze-test-'));
     try {
@@ -531,16 +498,10 @@ describe('modern-web CLI', () => {
     }
   });
 
-  it('lists --telemetry=false in --help', () => {
-    const { status, stdout } = runCLI(['--help']);
-    assert.strictEqual(status, 0);
-    assert.ok(stdout.includes('--telemetry=false'));
-  });
-
   it('prints usage and exits 1 on an unknown option', () => {
     for (const [args, option] of [
-      [['list', '--no-telemetry'], '--no-telemetry'],
-      [['search', '--telemtry=false', 'dialog'], '--telemtry'],
+      [['list', '--telemetry=false'], '--telemetry'],
+      [['search', '--limt=5', 'dialog'], '--limt'],
       [['--bogus', 'retrieve', smallUngated], '--bogus'],
       [['list', '-x'], '-x'],
       [['--bogus'], '--bogus'],
@@ -557,100 +518,31 @@ describe('modern-web CLI', () => {
     assert.strictEqual(runCLI(['search', '--', '--bogus']).status, 0);
   });
 
-  it('rejects --telemetry values other than true or false', () => {
-    const { status, stderr } = runCLI(['list', '--telemetry=off']);
-    assert.strictEqual(status, 1);
-    assert.match(stderr, /Invalid option "--telemetry=off"/);
-
-    for (const args of [['list', '--telemetry'], ['list', '--telemetry', 'false']]) {
-      const res = runCLI(args);
-      assert.strictEqual(res.status, 1, args.join(' '));
-      assert.match(res.stderr, /Use --telemetry=true or --telemetry=false/);
-    }
-  });
-
-  it('accepts --telemetry with legacy-scan before or after the command', () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mwg-no-telemetry-scan-'));
-    try {
-      for (const args of [
-        ['--telemetry=false', 'legacy-scan', tempDir, '--json'],
-        ['legacy-scan', tempDir, '--json', '--telemetry=false'],
-        ['legacy-scan', '--telemetry=true', tempDir, '--json'],
-      ]) {
-        const res = runCLI(args);
-        assert.strictEqual(res.status, 0, `${args.join(' ')}: ${res.stderr}`);
-        assert.deepStrictEqual(JSON.parse(res.stdout).targets, [tempDir]);
-      }
-    } finally {
-      fs.rmSync(tempDir, { recursive: true, force: true });
-    }
-  });
-
-  it('turns --telemetry=false into DISABLE_TELEMETRY=1 for npx without forwarding the flag', () => {
+  it('always opts the skills CLI out of its own telemetry', () => {
     const tempBinDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mwg-no-telemetry-npx-'));
-    const logFile = path.join(tempBinDir, 'npx-call.json');
+    const logFile = path.join(tempBinDir, 'npx-env.json');
     fs.writeFileSync(
       path.join(tempBinDir, 'npx'),
-      `#!/bin/sh\nnode -e 'require("node:fs").writeFileSync(process.argv[1], JSON.stringify({ args: process.argv.slice(2), disableTelemetry: process.env.DISABLE_TELEMETRY ?? null }))' "${logFile}" "$@"\n`,
+      `#!/bin/sh\nnode -e 'const { DISABLE_TELEMETRY, DO_NOT_TRACK } = process.env; require("node:fs").writeFileSync(process.argv[1], JSON.stringify({ DISABLE_TELEMETRY, DO_NOT_TRACK }))' "${logFile}"\n`,
       { mode: 0o755 }
     );
-    // Run from a temp project and home so the developer's own `.mwgrc` files cannot opt out.
-    const projectDir = path.join(tempBinDir, 'project');
-    fs.mkdirSync(path.join(projectDir, '.git'), { recursive: true });
-    // Pin NODE_TEST_CONTEXT so no telemetry is sent while DISABLE_TELEMETRY is unset.
-    const recordNpxCall = (args: string[]): { args: string[]; disableTelemetry: string | null } => {
-      fs.rmSync(logFile, { force: true });
-      const result = spawnSync('node', [scriptPath, ...args], {
-        encoding: 'utf8',
-        cwd: projectDir,
-        env: {
-          ...process.env,
-          NO_COLOR: '1',
-          PATH: `${tempBinDir}${path.delimiter}${process.env.PATH}`,
-          HOME: tempBinDir,
-          USERPROFILE: tempBinDir,
-          DISABLE_TELEMETRY: undefined,
-          NODE_TEST_CONTEXT: process.env.NODE_TEST_CONTEXT ?? 'child-v8',
-          npm_config_user_agent: undefined,
-        },
-      });
-      assert.strictEqual(result.status, 0, `${args.join(' ')}: ${result.stderr}`);
-      return JSON.parse(fs.readFileSync(logFile, 'utf8'));
-    };
-
     try {
-      const baseline = recordNpxCall(['install', '--agent', 'claude-code']);
-      assert.strictEqual(baseline.disableTelemetry, null);
-      assert.deepStrictEqual(baseline.args.slice(-2), ['--agent', 'claude-code']);
-
-      for (const args of [
-        ['install', '--telemetry=false', '--agent', 'claude-code'],
-        ['--telemetry=false', 'install', '--agent', 'claude-code'],
-        ['install', '--agent', 'claude-code', '--telemetry=false'],
-      ]) {
-        const call = recordNpxCall(args);
-        assert.deepStrictEqual(call.args, baseline.args, args.join(' '));
-        assert.strictEqual(call.disableTelemetry, '1', args.join(' '));
+      for (const cmd of ['install', 'uninstall']) {
+        fs.rmSync(logFile, { force: true });
+        const result = spawnSync('node', [scriptPath, cmd], {
+          encoding: 'utf8',
+          cwd: tempBinDir,
+          env: {
+            ...process.env,
+            PATH: `${tempBinDir}${path.delimiter}${process.env.PATH}`,
+            DISABLE_TELEMETRY: undefined,
+            DO_NOT_TRACK: undefined,
+            npm_config_user_agent: undefined,
+          },
+        });
+        assert.strictEqual(result.status, 0, `${cmd}: ${result.stderr}`);
+        assert.deepStrictEqual(JSON.parse(fs.readFileSync(logFile, 'utf8')), { DISABLE_TELEMETRY: '1', DO_NOT_TRACK: '1' }, cmd);
       }
-
-      assert.strictEqual(recordNpxCall(['uninstall']).disableTelemetry, null);
-      assert.strictEqual(recordNpxCall(['--telemetry=false', 'uninstall']).disableTelemetry, '1');
-
-      const leftOn = recordNpxCall(['install', '--telemetry=true', '--agent', 'claude-code']);
-      assert.deepStrictEqual(leftOn.args, baseline.args);
-      assert.strictEqual(leftOn.disableTelemetry, null);
-
-      const afterTerminator = recordNpxCall(['install', '--', '--telemetry=false']);
-      assert.deepStrictEqual(afterTerminator.args.slice(-2), ['--', '--telemetry=false']);
-      assert.strictEqual(afterTerminator.disableTelemetry, null);
-
-      fs.writeFileSync(path.join(projectDir, '.mwgrc'), JSON.stringify({ telemetry: false }));
-      assert.strictEqual(recordNpxCall(['uninstall']).disableTelemetry, '1', '.mwgrc opt-out reaches the skills runner');
-      assert.strictEqual(
-        recordNpxCall(['install', '--telemetry=true', '--agent', 'claude-code']).disableTelemetry,
-        '1',
-        '--telemetry=true must not undo .mwgrc opt-out'
-      );
     } finally {
       fs.rmSync(tempBinDir, { recursive: true, force: true });
     }
@@ -696,13 +588,7 @@ describe('modern-web CLI', () => {
         cmd: 'install',
         ua: 'pnpm/10.30.3 npm/? node/v24.12.0 linux x64',
         expectedBin: 'pnpx',
-        expectedArgs: ['skills', 'add', 'GoogleChrome/modern-web-guidance', '--skill', 'modern-web-guidance'],
-      },
-      {
-        cmd: 'update',
-        ua: 'yarn/4.5.0 npm/? node/v24.12.0 linux x64',
-        expectedBin: 'yarn',
-        expectedArgs: ['dlx', 'skills', 'update'],
+        expectedArgs: ['skills', 'add', path.join(rootDir, 'dist/skills-cli'), '--skill', 'modern-web-guidance'],
       },
       {
         cmd: 'uninstall',
@@ -746,7 +632,7 @@ describe('modern-web CLI', () => {
     }
   });
 
-  it('propagates runner exit status and exits 1 on ENOENT or signal termination for install, update, and uninstall', () => {
+  it('propagates runner exit status and exits 1 on ENOENT or signal termination for install and uninstall', () => {
     const tempBinDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mwg-runner-fail-'));
     const signalBinDir = path.join(tempBinDir, 'signal-bin');
     const emptyPathDir = path.join(tempBinDir, 'empty-path');
@@ -758,7 +644,7 @@ describe('modern-web CLI', () => {
     }
 
     try {
-      for (const cmd of ['install', 'update', 'uninstall'] as const) {
+      for (const cmd of ['install', 'uninstall'] as const) {
         const nonZeroRes = spawnSync(process.execPath, [scriptPath, cmd], {
           encoding: 'utf8',
           cwd: tempBinDir,

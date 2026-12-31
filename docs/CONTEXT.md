@@ -45,7 +45,7 @@ modern-web-guidance-src/
     authoring/                # Core orchestration (gd dev pipeline, guides integrity)
     build/                    # Build scripts and release generators
     ci/                       # CI validation, ATL triage, and pipeline sync scripts
-    cli/                      # Skills CLI implementation and telemetry
+    cli/                      # Skills CLI implementation
     core/                     # Shared paths, config, and guide validation
     dashboard/                # Evaluation dashboard and server
     grading/                  # Playwright-based grading engine and grader generation

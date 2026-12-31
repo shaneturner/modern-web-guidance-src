@@ -386,7 +386,7 @@ describe('replaceMacros (Functional with real data)', () => {
         it('normalizes consecutive GUIDE_REF calls', () => {
           const content = '{{ GUIDE_REF("break-up-long-tasks") }}\n{{ GUIDE_REF("forms") }}';
           const result = replaceMacros(content, path.join(rootDir, 'test.md'), { target: 'skills-cli' });
-          const expected = '`break-up-long-tasks` (via `npx -y modern-web-guidance@latest retrieve "break-up-long-tasks"`)\n\n`forms` (via `npx -y modern-web-guidance@latest retrieve "forms"`)';
+          const expected = '`break-up-long-tasks` (via `modern-web.mjs retrieve "break-up-long-tasks"`)\n\n`forms` (via `modern-web.mjs retrieve "forms"`)';
           assert.strictEqual(result, expected);
         });
       });
@@ -704,13 +704,13 @@ describe('INCLUDE', () => {
     it('replaces macro with retrieve command by default (skills-cli)', () => {
       const content = '{{ GUIDE_REF("break-up-long-tasks") }}';
       const result = replaceMacros(content, path.join(rootDir, 'test.md'));
-      assert.equal(result, '`break-up-long-tasks` (via `npx -y modern-web-guidance@latest retrieve "break-up-long-tasks"`)');
+      assert.equal(result, '`break-up-long-tasks` (via `modern-web.mjs retrieve "break-up-long-tasks"`)');
     });
 
     it('replaces macro with category-level skill command for skills-cli', () => {
       const content = '{{ GUIDE_REF("forms") }}';
       const result = replaceMacros(content, path.join(rootDir, 'test.md'), { target: 'skills-cli' });
-      assert.equal(result, '`forms` (via `npx -y modern-web-guidance@latest retrieve "forms"`)');
+      assert.equal(result, '`forms` (via `modern-web.mjs retrieve "forms"`)');
     });
 
     it('replaces macro with DevSite link for devsite target', () => {

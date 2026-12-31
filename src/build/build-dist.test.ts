@@ -24,8 +24,8 @@ describe('processSkills', () => {
     const result = replaceMacros(content, skillFilePath, { target: 'skills-cli' });
 
     assert.ok(!result.includes('{{ GUIDE_REF'), 'GUIDE_REF macro should be resolved');
-    assert.ok(result.includes('`child-state-based-styling` (via `npx -y modern-web-guidance@latest retrieve "child-state-based-styling"`)'), 'Should contain command for child-state-based-styling');
-    assert.ok(result.includes('`content-based-styling` (via `npx -y modern-web-guidance@latest retrieve "content-based-styling"`)'), 'Should contain command for content-based-styling');
+    assert.ok(result.includes('`child-state-based-styling` (via `modern-web.mjs retrieve "child-state-based-styling"`)'), 'Should contain command for child-state-based-styling');
+    assert.ok(result.includes('`content-based-styling` (via `modern-web.mjs retrieve "content-based-styling"`)'), 'Should contain command for content-based-styling');
   });
 
   it('uses the same command text as in modern-web-guidance/SKILL.md', () => {
@@ -34,12 +34,12 @@ describe('processSkills', () => {
 
     const skillContent = fs.readFileSync(skillFilePath, 'utf8');
 
-    const expectedPattern = 'npx -y modern-web-guidance@latest retrieve "<id>"';
+    const expectedPattern = 'modern-web.mjs" retrieve "<id>"';
     assert.ok(skillContent.includes(expectedPattern), 'modern-web-guidance/SKILL.md should contain the expected command pattern');
 
     const result = replaceMacros('{{ GUIDE_REF("break-up-long-tasks") }}', 'test.md', { target: 'skills-cli' });
 
-    assert.ok(result.includes('npx -y modern-web-guidance@latest retrieve "break-up-long-tasks"'), 'Macro output should match the pattern in SKILL.md');
+    assert.ok(result.includes('modern-web.mjs retrieve "break-up-long-tasks"'), 'Macro output should match the pattern in SKILL.md');
   });
 
   it('verifies distribution was built successfully', async () => {

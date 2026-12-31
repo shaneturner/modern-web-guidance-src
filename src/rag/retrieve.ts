@@ -1,7 +1,7 @@
 import { getGuide, getUseCase } from "./guides.ts";
 import { logToolResult } from "./logger.ts";
 import { readMwgrc, normalizeBaselineTarget } from "../core/mwgrc.ts";
-import { FEATURE_GATES } from "../core/feature-gates.ts";
+import { FEATURE_GATES, formatGateCommand } from "../core/feature-gates.ts";
 
 export class FeatureGateError extends Error {
   readonly gateKey: "allowOriginTrials" | "allowVolatileFeatures";
@@ -64,7 +64,7 @@ function formatGateMessage({
   riskAdjective,
   explicitOptOut,
 }: GateMessageParams): string {
-  const fullCommand = `npx modern-web-guidance@latest ${cliCommand}`;
+  const fullCommand = formatGateCommand(cliCommand);
   if (explicitOptOut) {
     return `> [!CAUTION]
 >

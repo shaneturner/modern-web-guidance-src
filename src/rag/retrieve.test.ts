@@ -46,7 +46,7 @@ describe('retrieveUseCase and Origin Trial gate', () => {
         assert.ok(err.message.includes('> [!CAUTION]'));
         assert.ok(err.message.includes(otGuide.originTrials![0].id!));
         assert.ok(err.message.includes(otGuide.originTrials![0].chromestatus_url!));
-        assert.ok(err.message.includes('npx modern-web-guidance@latest set-allow-origin-trials'));
+        assert.ok(err.message.includes('" set-allow-origin-trials'));
         return true;
       }
     );
@@ -160,7 +160,7 @@ describe('retrieveUseCase and Volatile Feature gate', () => {
         assert.ok(err instanceof VolatileFeatureGateError);
         assert.ok(err.message.includes('> [!CAUTION]'));
         assert.ok(err.message.includes(volatileGuide.volatileFeatures![0].id!));
-        assert.ok(err.message.includes('npx modern-web-guidance@latest set-allow-volatile-features'));
+        assert.ok(err.message.includes('" set-allow-volatile-features'));
         return true;
       }
     );
@@ -200,7 +200,7 @@ describe('retrieveUseCase and Volatile Feature gate', () => {
         assert.ok(err.message.includes('whether from model memory or external documentation'));
         assert.ok(err.message.includes(`Modern Web Guidance gated the ${featureIds} guide`));
         assert.ok(err.message.includes(`noting that unverified ${featureIds} code risks being outdated or incomplete.`));
-        assert.ok(err.message.includes('npx modern-web-guidance@latest set-allow-volatile-features'));
+        assert.ok(err.message.includes('" set-allow-volatile-features'));
         assert.ok(!err.message.includes('### Modern Web Guidance'));
         return true;
       }

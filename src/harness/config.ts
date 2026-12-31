@@ -4,8 +4,8 @@ import { pathToFileURL } from 'url';
 import { rootDir } from '../core/paths.ts';
 import { loadAllowedEnvFile } from './lib/secret-guard.ts';
 
-// Disable telemetry for eval harness runs (`node --test` runs are covered
-// automatically via NODE_TEST_CONTEXT in ClearcutLogger).
+// This repo sends no telemetry of its own; this opts the agent CLIs and other tools that eval
+// runs start out of theirs.
 process.env.DISABLE_TELEMETRY = '1';
 
 loadAllowedEnvFile(path.join(rootDir, '.env'));
