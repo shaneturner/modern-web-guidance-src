@@ -338,6 +338,24 @@ describe('computePipelineHash', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  for (const [label, suffix] of [
+    ['web-features data', path.join('web-features', 'data.json')],
+    ['browser-compat-data', path.join('browser-compat-data', 'data.json')],
+    ['pending web-features', path.join('features', 'pending-web-features.json')],
+  ]) {
+    it(`changes when ${label} changes`, async (t) => {
+      const before = await computePipelineHash([], 'skills-cli', false);
+
+      const readFileSync = fs.readFileSync;
+      t.mock.method(fs, 'readFileSync', (...args: Parameters<typeof fs.readFileSync>) =>
+        String(args[0]).endsWith(suffix) ? Buffer.from('changed') : readFileSync(...args)
+      );
+      const after = await computePipelineHash([], 'skills-cli', false);
+
+      assert.notStrictEqual(after, before);
+    });
+  }
 });
 
 describe('processGuides', () => {

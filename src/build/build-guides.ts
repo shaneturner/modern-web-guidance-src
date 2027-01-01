@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { type BuildTarget } from "../core/macros.ts";
 import { gitExec } from "../core/git-utils.ts";
@@ -109,6 +110,11 @@ export async function computePipelineHash(
   const deps = [
     import.meta.filename,
     path.join(rootDir, "src/core/macros.ts"),
+    // Rendered into guides by BASELINE_STATUS, so a data bump must invalidate the cache.
+    path.join(rootDir, "src/core/baseline.ts"),
+    path.join(rootDir, "features/pending-web-features.json"),
+    fileURLToPath(import.meta.resolve("web-features/data.json")),
+    fileURLToPath(import.meta.resolve("@mdn/browser-compat-data")),
     path.join(rootDir, "src/rag/guide-chunk-cache.ts"),
     path.join(rootDir, "src/rag/quantize.ts"),
     path.join(rootDir, "src/core/guide-chunks.ts"),
