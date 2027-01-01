@@ -16,6 +16,8 @@ web-feature-ids:
   - has
   - nth-child-of
   - scope
+  - open-pseudo
+  - attr
   - nesting
   - custom-properties
   - popover
@@ -32,6 +34,7 @@ These guidelines provide a high-density reference for writing maintainable and s
 - [3. Selectors and scoping](#3-selectors-and-scoping)
   - [Prefer CSS selectors over JS for complex element targeting](#prefer-css-selectors-over-js-for-complex-element-targeting)
   - [Use `:is()` (or `:where()`) instead of CSS rule duplication for fallbacks](#use-is-or-where-instead-of-css-rule-duplication-for-fallbacks)
+  - [Styling open states](#styling-open-states)
   - [Avoid overmatching](#avoid-overmatching)
     - [Use `:not()` instead of overrides to exclude irrelevant states/targets](#use-not-instead-of-overrides-to-exclude-irrelevant-statestargets)
     - [Prefer `@scope` over `:not()` for excluding (potentially deeply nested) subtrees](#prefer-scope-over-not-for-excluding-potentially-deeply-nested-subtrees)
@@ -40,6 +43,7 @@ These guidelines provide a high-density reference for writing maintainable and s
   - [Nesting and scoping](#nesting-and-scoping)
 - [4. Interactivity](#4-interactivity)
 - [5. Design Tokens and Theming](#5-design-tokens-and-theming)
+  - [Styling from HTML attribute values](#styling-from-html-attribute-values)
   - [Theming](#theming)
 - [6. Responsive design](#6-responsive-design)
 - [7. Typography](#7-typography)
@@ -104,6 +108,31 @@ Modern browser-native selectors reduce the need for preprocessors and complex st
 ```
 
 Do NOT use this for pseudo-elements, as they are not supported in `:is()` or `:where()`.
+
+### Styling open states
+
+Use the state the browser already tracks instead of toggling an `.is-open` class in JS. The right selector depends on the element:
+
+| Element | Selector |
+| :--- | :--- |
+| `<select>` | `:open` (there is no `open` attribute to match) |
+| `<details>`, `<dialog>` | `[open]` or `:open` |
+| `[popover]` | `:popover-open`. **DO NOT** use `:open`: it never matches an open popover |
+
+`:open` has no advantage over `[open]` for `<details>` and `<dialog>` alone. Use it when one rule also covers `<select>`:
+
+```css
+/* The chevron rotates for both kinds of control */
+:is(details, select):open {
+  --chevron-rotation: 180deg;
+}
+```
+
+#### Fallback strategies for `:open`
+
+{{ BASELINE_STATUS("open-pseudo") }}
+
+If your Baseline target does not support `:open`, use `:is(:open, [open])` so `<details>` and `<dialog>` still match. There is no CSS equivalent for `<select>`, so only use `:open` there for enhancements such as rotating an icon.
 
 ### Avoid overmatching
 
@@ -242,11 +271,36 @@ Typically these are organized in tiers, with each tier building upon the previou
 The smaller the scope of the use case, the fewer tiers it needs. E.g. a quick demo or toy app are fine with one tier. Do not overengineer.
 Check for any existing conventions around naming and levels before inventing your own.
 
+### Styling from HTML attribute values
+
+When a value that affects styling is already in the markup for another reason (`value`, `max`, `data-*`), read it with typed `attr()` instead of repeating it in an inline style or copying it with JS:
+
+```css
+/* <li data-share="40">Rent: 40%</li> */
+.chart li {
+  /* `%` turns the bare number into a percentage. The second argument is used if it is missing or invalid. */
+  inline-size: attr(data-share %, 0%);
+  /* For other types, name the syntax. Without a type, attr() returns a string, which only works in `content`. */
+  background: attr(data-color type(<color>), var(--color-accent));
+}
+```
+
+- If the value exists only for styling, set a custom property instead: `style="--share: 40%"`.
+- `attr()` reads the attribute, not the live property: `value` on an `<input>` does not change as the user types.
+- **DO NOT** use `attr()` to build a URL. Browsers reject it for security reasons.
+- Keep the value available as text. Assistive technology can't read it from the styling.
+
+#### Fallback strategies for typed `attr()`
+
+{{ BASELINE_STATUS("attr") }}
+
+If your Baseline target does not support typed `attr()`, set a custom property inline (`style="--share: 40%"`) and use `var(--share)` for all browsers. It has the same result, so don't maintain both.
+
 ### Theming
 
 - Dark mode: see {{ GUIDE_REF('dark-mode') }} and {{ GUIDE_REF('component-specific-light-dark-theme') }}.
 - Forced Colors Mode: see {{ GUIDE_REF('color') }}.
-- Generating tints and shades: see {{ GUIDE_REF('color') }}.
+- Generating tints and shades: see {{ GUIDE_REF('color-ramps') }}.
 - Theming browser-generated UI (selection, scrollbars, form controls): see {{ GUIDE_REF('browser-ui-theming') }}.
 
 ## 6. Responsive design
