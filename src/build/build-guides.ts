@@ -106,13 +106,13 @@ export async function computePipelineHash(
   const crypto = await import("node:crypto");
   const hash = crypto.createHash("sha256");
   const resolvedCacheDir = chunkCacheDir ?? DEFAULT_CACHE_DIR;
+  const featuresDir = path.join(rootDir, "features");
 
   const deps = [
     import.meta.filename,
     path.join(rootDir, "src/core/macros.ts"),
     // Rendered into guides by BASELINE_STATUS, so a data bump must invalidate the cache.
     path.join(rootDir, "src/core/baseline.ts"),
-    path.join(rootDir, "features/pending-web-features.json"),
     fileURLToPath(import.meta.resolve("web-features/data.json")),
     fileURLToPath(import.meta.resolve("@mdn/browser-compat-data")),
     path.join(rootDir, "src/rag/guide-chunk-cache.ts"),
@@ -123,13 +123,13 @@ export async function computePipelineHash(
     path.join(resolvedCacheDir, "guide-chunk-cache.scale.f32"),
     path.join(rootDir, "src/core/guide-validation.ts"),
     path.join(rootDir, "src/core/feature-gates.ts"),
-    path.join(rootDir, "features/origin-trials.json"),
-    path.join(rootDir, "features/volatile-features.json"),
     path.join(rootDir, "src/core/redirects.ts"),
     path.join(rootDir, "guides/redirects.json"),
     path.join(rootDir, "src/build/devsite-markdown.ts"),
     path.join(rootDir, "src/core/categories.ts"),
     path.join(rootDir, "src/core/headings.ts"),
+    // Snippets transcluded by FEATURE macros, plus the pending, origin trial and volatile lists.
+    ...fs.readdirSync(featuresDir).sort().map((file) => path.join(featuresDir, file)),
   ];
 
   for (const dep of deps) {

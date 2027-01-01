@@ -343,6 +343,7 @@ describe('computePipelineHash', () => {
     ['web-features data', path.join('web-features', 'data.json')],
     ['browser-compat-data', path.join('browser-compat-data', 'data.json')],
     ['pending web-features', path.join('features', 'pending-web-features.json')],
+    ['a feature snippet', path.join('features', 'popover.md')],
   ]) {
     it(`changes when ${label} changes`, async (t) => {
       const before = await computePipelineHash([], 'skills-cli', false);
