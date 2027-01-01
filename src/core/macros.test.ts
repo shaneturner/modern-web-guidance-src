@@ -56,11 +56,11 @@ describe('replaceMacros (Functional with real data)', () => {
     });
 
     it('replaces macro with limited availability status listing exact supporting engines', () => {
-      const content = '{{ BASELINE_STATUS("popover-hint") }}';
+      const content = '{{ BASELINE_STATUS("customized-built-in-elements") }}';
       const result = replaceMacros(content, 'test.md');
       assert.strictEqual(
         result,
-        "Browser support for popover=\"hint\": Limited availability.\nSupported by: Chrome 151 (Jul 2026), Edge 151 (Jul 2026), and Firefox 153 (Jul 2026).\nUnsupported in: Safari."
+        "Browser support for Customized built-in elements: Limited availability.\nSupported by: Chrome 67 (May 2018), Edge 79 (Jan 2020), and Firefox 63 (Oct 2018).\nUnsupported in: Safari."
       );
     });
 
