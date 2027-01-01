@@ -1,0 +1,8 @@
+- The hover, border, and subtle background colors derived from the base color are computed in CSS from a custom property that holds the base color, rather than hard-coded.
+- Each `color-mix()` that mixes the base color with white, black, or a neutral surface color uses the `oklab` color space.
+- No derived color is produced by changing only the lightness channel of the base color in `oklch()`, `oklab()`, `lch()`, or `lab()` without also mixing it with another color.
+- Changing the base color custom property on the root element changes the computed derived colors.
+- When a descendant element overrides the base color custom property, the derived colors used inside it are computed from the overridden base color.
+- The background color of a button filled with the base color changes on hover, and its contrast ratio with the button text is not lower than in the resting state.
+- The focus indicator that uses a derived color has a contrast ratio of at least 3:1 against the adjacent background in each supported color scheme.
+- When relative colors are unsupported, derived colors that use relative color syntax fall back to a `color-mix()` of the base color.

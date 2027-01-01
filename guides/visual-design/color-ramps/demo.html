@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tints and shades from a base color</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --surface: light-dark(#fff, #16181d);
+        --brand: #2563eb;
+      }
+
+      [data-brand="violet"] { --brand: #7c3aed; }
+      [data-brand="red"] { --brand: #c81e1e; }
+
+      /* Declared wherever --brand can change, so that the tokens are recomputed there. */
+      :root,
+      [data-brand] {
+        --brand-subtle: color-mix(in oklab, var(--brand) 12%, var(--surface));
+        --brand-border: color-mix(in oklab, var(--brand) 45%, var(--surface));
+        --brand-hover: color-mix(in oklab, var(--brand), black 12%);
+        --brand-active: color-mix(in oklab, var(--brand), black 24%);
+        --brand-strong: light-dark(
+          color-mix(in oklab, var(--brand), black 20%),
+          color-mix(in oklab, var(--brand), white 45%)
+        );
+
+        /* Fallback for browsers without relative colors */
+        --brand-tint: color-mix(in oklab, var(--brand), white 75%);
+
+        @supports (color: oklch(from red l c h)) {
+          --brand-tint: color-mix(
+            in oklab,
+            oklch(from var(--brand) calc(l + (1 - l) * 0.15) c h),
+            white 75%
+          );
+        }
+      }
+
+      body {
+        max-inline-size: 60rem;
+        margin: 0 auto;
+        padding: 2rem;
+        font-family: system-ui, sans-serif;
+        background: var(--surface);
+        color: light-dark(#1a1a1a, #f2f2f2);
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+        gap: 1rem;
+        margin-block: 1.5rem;
+      }
+
+      .card {
+        padding: 1rem;
+        border: 1px solid var(--brand-border);
+        border-radius: 0.5rem;
+        background: var(--brand-subtle);
+      }
+
+      .badge {
+        padding: 0.2em 0.6em;
+        border-radius: 1em;
+        background: var(--brand-tint);
+        color: #1a1a1a;
+      }
+
+      .button {
+        padding: 0.6em 1em;
+        border: 0;
+        border-radius: 0.4rem;
+        font: inherit;
+        background: var(--brand);
+        color: #fff;
+      }
+
+      .button:hover { background: var(--brand-hover); }
+      .button:active { background: var(--brand-active); }
+
+      .button:focus-visible {
+        outline: 3px solid var(--brand-strong);
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Tints and shades from a base color</h1>
+    <label>
+      Page base color
+      <select id="brand">
+        <option value="#2563eb">Blue</option>
+        <option value="#0f766e">Teal</option>
+        <option value="#9333ea">Purple</option>
+      </select>
+    </label>
+
+    <div class="cards">
+      <section class="card">
+        <h2>Page color</h2>
+        <p><span class="badge">New</span></p>
+        <button class="button" type="button">Save</button>
+      </section>
+      <section class="card" data-brand="violet">
+        <h2>Violet</h2>
+        <p><span class="badge">New</span></p>
+        <button class="button" type="button">Save</button>
+      </section>
+      <section class="card" data-brand="red">
+        <h2>Red</h2>
+        <p><span class="badge">New</span></p>
+        <button class="button" type="button">Save</button>
+      </section>
+    </div>
+
+    <script type="module">
+      document.querySelector("#brand").addEventListener("change", (event) => {
+        document.documentElement.style.setProperty("--brand", event.target.value);
+      });
+    </script>
+  </body>
+</html>
